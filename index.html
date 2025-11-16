@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TOEIC Practice App - Full Test Format</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    #timer {
+      font-size: 2em;
+      font-weight: bold;
+      color: #007bff;
+    }
+    button {
+      margin: 5px;
+      padding: 10px 15px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    .option-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 10px 0;
+      padding: 15px;
+      background-color: #e9ecef;
+      color: black;
+      border: 2px solid #dee2e6;
+      border-radius: 5px;
+    }
+    .option-btn:hover {
+      background-color: #dee2e6;
+      border-color: #007bff;
+    }
+    .correct {
+      background-color: #28a745 !important;
+      color: white !important;
+      border-color: #28a745 !important;
+    }
+    .incorrect {
+      background-color: #dc3545 !important;
+      color: white !important;
+      border-color: #dc3545 !important;
+    }
+    #explanation {
+      background-color: #fff3cd;
+      border: 1px solid #ffc107;
+      padding: 15px;
+      border-radius: 5px;
+      margin-top: 20px;
+      display: none;
+    }
+    .part-title {
+      background-color: #007bff;
+      color: white;
+      padding: 10px;
+      margin-top: 20px;
+      margin-bottom: 20px;
+      border-radius: 5px;
+    }
+    #result {
+      font-size: 1.2em;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+    /* audio status indicator */
+    #audio-status {
+      color: #28a745;
+      margin-top: 6px;
+    }
+    /* Mobile responsive tweaks */
+    @media (max-width: 600px) {
+      body {
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.4em;
+      }
+      button {
+        display: block;
+        width: 100%;
+        padding: 14px 16px;
+        font-size: 1rem;
+        box-sizing: border-box;
+      }
+      .option-btn {
+        font-size: 1rem;
+        padding: 16px;
+      }
+      #timer {
+        font-size: 1.6em;
+      }
+      #audio-status {
+        font-size: 0.95em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>🎓 TOEIC Practice App (Test Format)</h1>
+
+  <!-- Timer -->
+  <h2>⏱ Timer</h2>
+  <p id="timer">20:00</p>
+  <button onclick="startTraining()">Start Training (20 min)</button>
+  <p id="message">Press the button to start a 20-minute training session.</p>
+
+  <!-- Quiz -->
+  <div id="part-info" class="part-title"></div>
+  <h2>📝 TOEIC Questions</h2>
+  <p id="question">Question will appear here</p>
+  <div id="options"></div>
+  <p id="result"></p>
+  <button onclick="checkAnswerAndShow()">Submit Answer</button>
+  <button onclick="nextQuestion()">Next Question</button>
+  <button onclick="speakQuestion()">Read Question Aloud</button>
+  <p id="audio-status" aria-live="polite"></p>
+  <div id="explanation"></div>
+  <p id="score"></p>
+
+  <script>
+    // Timer feature
+    let countdown;
+    function startTraining() {
+      let time = 20 * 60;
+      countdown = setInterval(function() {
+        let minutes = Math.floor(time / 60);
+        let seconds = time % 60;
+        document.getElementById("timer").textContent =
+          minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
+        if (time <= 0) {
+          clearInterval(countdown);
+          document.getElementById("message").textContent = "Training finished! Great job!";
+        }
+        time--;
+      }, 1000);
+    }
+
+    // TOEIC test-format quiz data (50 questions)
+    const quizData = [
+      // Part1: Photo Description (Q1-Q6)
+      { part: "Part1: Photo Description", question: "Q1. Which description best matches the photo?", options: ["(A) The workers are using equipment in the office.", "(B) The equipment is being delivered to the factory.", "(C) The machines are stored in the warehouse."], answer: 0, explanation: "Explanation: This question asks about equipment shown in the photo. 'Equipment' refers to tools or machinery used in a factory or office. (A) is the most natural description." },
+      { part: "Part1: Photo Description", question: "Q2. Which description best matches the photo?", options: ["(A) The office staff are meeting in the conference room.", "(B) People are communicating through a video call.", "(C) The employees are working on individual tasks at their desks."], answer: 1, explanation: "Explanation: 'Communicate' refers to exchanging information. A video call scene fits this description." },
+      { part: "Part1: Photo Description", question: "Q3. Which description best matches the photo?", options: ["(A) The boxes are stacked on the shelves.", "(B) Items are being displayed in the store.", "(C) Products are being packaged for shipping."], answer: 0, explanation: "Explanation: 'Stack' means to arrange items on top of each other. Boxes stacked on shelves match (A)." },
+      { part: "Part1: Photo Description", question: "Q4. Which description best matches the photo?", options: ["(A) The engineer is examining the machine carefully.", "(B) The equipment is being loaded onto a truck.", "(C) The factory workers are on a lunch break."], answer: 0, explanation: "Explanation: 'Examine' means to inspect. An engineer inspecting a machine fits (A)." },
+      { part: "Part1: Photo Description", question: "Q5. Which description best matches the photo?", options: ["(A) The documents are organized in filing cabinets.", "(B) Papers are scattered across the desktop.", "(C) The files are being shredded at the office."], answer: 0, explanation: "Explanation: 'Organize' means to arrange items neatly; documents stored in filing cabinets suit (A)." },
+      { part: "Part1: Photo Description", question: "Q6. Which description best matches the photo?", options: ["(A) Employees are collaborating on a project in the conference room.", "(B) The team is presenting data to the management.", "(C) Several people are reviewing documents together at the table."], answer: 0, explanation: "Explanation: 'Collaborate' means to work together; multiple people cooperatively working in a conference room fits (A)." },
+
+      // Part2: Question-Response (Q7-Q19)
+      { part: "Part2: Question-Response", question: "Q7. Which response best answers: 'Could you repeat that?'", options: ["(A) Yes, I can.", "(B) Sure, here it is again.", "(C) No, I didn't."], answer: 1, explanation: "Explanation: The polite request asks for repetition; (B) indicates the speaker will repeat the information." },
+      { part: "Part2: Question-Response", question: "Q8. Which response best answers: 'What time would be convenient for the meeting?'", options: ["(A) The meeting is important.", "(B) Afternoon would work best for me.", "(C) I don't like meetings."], answer: 1, explanation: "Explanation: The question asks about availability; (B) provides a suitable time preference." },
+      { part: "Part2: Question-Response", question: "Q9. Which response best answers: 'Have you submitted the report yet?'", options: ["(A) I will be submitting.", "(B) The report is important.", "(C) Yes, I submitted it yesterday."], answer: 2, explanation: "Explanation: The question asks if the task is complete; (C) confirms completion." },
+      { part: "Part2: Question-Response", question: "Q10. Which response best answers: 'Can you help me with this project?'", options: ["(A) This project is complicated.", "(B) Of course, I'd be happy to help.", "(C) Help is important."], answer: 1, explanation: "Explanation: A direct offer to assist is best expressed by (B)." },
+      { part: "Part2: Question-Response", question: "Q11. Which response best answers: 'Where should I send the files?'", options: ["(A) The files are important.", "(B) Please email them to this address.", "(C) I will send the files."], answer: 1, explanation: "Explanation: The question requests a destination; (B) gives a clear instruction." },
+      { part: "Part2: Question-Response", question: "Q12. Which response best answers: 'Would you like to attend the training session?'", options: ["(A) The training is in the morning.", "(B) Yes, I'd like to attend if possible.", "(C) Trainings are necessary."], answer: 1, explanation: "Explanation: A polite affirmative is given by (B)." },
+      { part: "Part2: Question-Response", question: "Q13. Which response best answers: 'How should we proceed with the project?'", options: ["(A) I suggest we follow the original plan.", "(B) The project is large.", "(C) We need to proceed."], answer: 0, explanation: "Explanation: The question asks for a plan; (A) offers a specific suggestion." },
+      { part: "Part2: Question-Response", question: "Q14. Which response best answers: 'When will the results be available?'", options: ["(A) Results are important.", "(B) They will be posted next Friday.", "(C) I don't know results."], answer: 1, explanation: "Explanation: The best response gives a time frame (B)." },
+      { part: "Part2: Question-Response", question: "Q15. Which response best answers: 'Do you have any questions about the assignment?'", options: ["(A) Assignments are challenging.", "(B) Not right now, but I'll ask if I need clarification.", "(C) Questions are important."], answer: 1, explanation: "Explanation: (B) politely indicates no questions for now but willingness to ask later." },
+      { part: "Part2: Question-Response", question: "Q16. Which response best answers: 'Could we schedule a follow-up meeting?'", options: ["(A) Meetings are productive.", "(B) Sure, let's schedule it for next week.", "(C) I don't like meetings."], answer: 1, explanation: "Explanation: The best reply agrees and proposes a time (B)." },
+
+      // Part3: Conversations (Q17-Q35)
+      { part: "Part3: Conversations", question: "Q17. What can be inferred from the conversation?\nM: The manager implied that we need to finish this project by Friday.\nW: Oh, so we might need to work overtime this week.", options: ["(A) The project is finished", "(B) They need to act quickly", "(C) Friday is a holiday"], answer: 1, explanation: "Explanation: 'Imply' means to suggest indirectly. The manager's comment suggests urgency, so (B) is correct." },
+      { part: "Part3: Conversations", question: "Q18. What should the woman do?\nM: Please follow the AI's instructions to improve your TOEIC score.\nW: Sure, I'll complete the daily quizzes as suggested.", options: ["(A) Follow the AI's suggestions", "(B) Use other materials", "(C) Stop taking TOEIC"], answer: 0, explanation: "Explanation: 'Follow the instructions' means to act on the AI's guidance; (A) matches." },
+      { part: "Part3: Conversations", question: "Q19. What does the man mean by 'function'?\nM: This function changes the text when you click the button.\nW: Oh, so the users can see different instructions depending on their choice.", options: ["(A) A feature that deletes text", "(B) A feature that changes text when a button is clicked", "(C) A feature that records user activity"], answer: 1, explanation: "Explanation: 'Function' here refers to a feature; clicking the button alters the displayed text (B)." },
+      { part: "Part3: Conversations", question: "Q20. What will happen after the woman follows the instruction?\nM: Please click the button to continue.\nW: Sure, then the next page will appear.", options: ["(A) The button will be removed", "(B) She will click the button and move forward", "(C) She will ask for permission"], answer: 1, explanation: "Explanation: 'Click the button to continue' indicates moving to the next page (B)." },
+      { part: "Part3: Conversations", question: "Q21. What does the speaker expect?\nM: The AI will show you a message after you press the button. Please read it carefully before proceeding.\nW: Understood, I'll review it thoroughly.", options: ["(A) Ignore the button", "(B) A message will appear after pressing the button", "(C) Sign a contract"], answer: 1, explanation: "Explanation: The speaker instructs the listener to read the message shown after pressing the button (B)." },
+      { part: "Part3: Conversations", question: "Q22. What does 'on the schedule' mean here?\nM: The meeting is on the schedule for next Monday.\nW: Good, then I'll prepare the documents by Friday.", options: ["(A) It is a contract", "(B) The meeting is scheduled for next Monday", "(C) Payment is required"], answer: 1, explanation: "Explanation: 'On the schedule' means planned/scheduled (B)." },
+      { part: "Part3: Conversations", question: "Q23. What can be inferred about the training?\nM: The training has a duration of 20 minutes.\nW: That's short, so we can finish it before lunch.", options: ["(A) The training lasts one hour", "(B) The training lasts 20 minutes", "(C) The training is a record"], answer: 1, explanation: "Explanation: 'Duration' refers to length of time; 20 minutes is stated (B)." },
+      { part: "Part3: Conversations", question: "Q24. What is the listener required to do?\nM: You must complete the exercise before the timer ends. Otherwise, your score will not be saved.\nW: I understand, I'll work as fast as I can.", options: ["(A) Avoid the exercise", "(B) Finish the task within the time limit", "(C) Get permission to continue"], answer: 1, explanation: "Explanation: 'Complete the exercise before the timer ends' means finish within the time limit (B)." },
+      { part: "Part3: Conversations", question: "Q25. What does 'options' mean here?\nM: You have three options to choose from.\nW: Great, I'll pick the one that fits our schedule best.", options: ["(A) A contract", "(B) Multiple choices", "(C) A meeting"], answer: 1, explanation: "Explanation: 'Options' means choices available (B)." },
+      { part: "Part3: Conversations", question: "Q26. What is expected of the woman?\nM: Please select the correct answer.\nW: Okay, I'll review the question again before choosing.", options: ["(A) Make a suggestion", "(B) Provide the correct response", "(C) Record the information"], answer: 1, explanation: "Explanation: 'Select the correct answer' expects the respondent to choose the right option (B)." },
+      { part: "Part3: Conversations", question: "Q27. What does 'result' refer to?\nM: The result shows whether your choice was correct. Please check it before moving on.\nW: Will the feedback be detailed?", options: ["(A) A payment", "(B) The outcome of the choice", "(C) Permission to continue"], answer: 1, explanation: "Explanation: 'Result' indicates the outcome showing if the choice was correct (B)." },
+      { part: "Part3: Conversations", question: "Q28. What is the woman expected to do?\nM: You need to listen carefully to the instructions.\nW: Sure, I'll pay attention so I don't miss any details.", options: ["(A) Ignore the instructions", "(B) Pay attention to the directions", "(C) Ask for permission"], answer: 1, explanation: "Explanation: 'Listen carefully' means pay attention (B)." },
+      { part: "Part3: Conversations", question: "Q29. What is the man asking the woman to do?\nM: Can you pronounce this word correctly?\nW: Let me try. I'll say it slowly first.", options: ["(A) Record the word", "(B) Pronounce the word correctly", "(C) Suggest another word"], answer: 1, explanation: "Explanation: 'Pronounce this word correctly' asks the woman to say it aloud accurately (B)." },
+      { part: "Part3: Conversations", question: "Q30. What can be inferred about the speaker's voice?\nM: Her voice was clear and easy to understand, so everyone followed the instructions without confusion.\nW: That's a great quality for a trainer.", options: ["(A) It was hard to understand", "(B) It was easy to understand", "(C) It was related to a meeting"], answer: 1, explanation: "Explanation: 'Clear and easy to understand' indicates the voice was easy to understand (B)." },
+
+      // Part4: Talks / Announcements (Q31-Q50)
+      { part: "Part4: Announcement", question: "Q31. What is this announcement about?\nSpeaker: 'The announcement concerns a change in the schedule for tomorrow's training session. Please make sure to check your email for detailed information.'", options: ["(A) New employee introduction", "(B) Change to tomorrow's training schedule", "(C) Conference room booking"], answer: 1, explanation: "Explanation: The announcement mentions a schedule change for tomorrow's training (B)." },
+      { part: "Part4: Announcement", question: "Q32. What should the listener do?\nSpeaker: 'To ensure you receive all updates, please confirm your contact information in the system. This will take only a few minutes.'", options: ["(A) Ignore the system", "(B) Confirm contact information", "(C) Change the email address"], answer: 1, explanation: "Explanation: 'Please confirm your contact information' means check and verify your contact details in the system." },
+      { part: "Part4: Announcement", question: "Q33. What is the speaker suggesting?\nSpeaker: 'We assume that all participants will complete the mandatory training by the end of this month. This is required for all staff members.'", options: ["(A) Cancel the training", "(B) The training is optional", "(C) Complete the mandatory training by the end of the month"], answer: 2, explanation: "Explanation: 'Mandatory training' indicates that participants are expected to finish it by month's end." },
+      { part: "Part4: Announcement", question: "Q34. What is this notice about?\nSpeaker: 'The display of test results will be updated on our website. You can access your scores by logging in with your username and password. Results are likely to be posted by next Friday.'", options: ["(A) Introduction of a new website", "(B) Posting of test results", "(C) Change to login procedure"], answer: 1, explanation: "Explanation: The notice explains that test results will be posted/updated on the website." },
+      { part: "Part4: Announcement", question: "Q35. What is the speaker recommending?\nSpeaker: 'Following the AI's guidance will help you improve your vocabulary and speaking skills. The app suggests daily quizzes and listening exercises to strengthen your abilities.'", options: ["(A) Avoid the AI", "(B) Follow the AI's guidance", "(C) Only use human instructors"], answer: 1, explanation: "Explanation: The speaker recommends following the app/AI guidance to improve skills." },
+      { part: "Part4: Announcement", question: "Q36. What is the purpose of this message?\nSpeaker: 'Execute the code to see the immediate results. Make sure you run the program after each modification to verify that the changes are working correctly.'", options: ["(A) Delete the program", "(B) Run the code to check results", "(C) Stop programming"], answer: 1, explanation: "Explanation: The instruction asks the user to run the code and check the immediate results." },
+      { part: "Part4: Announcement", question: "Q37. What is said about the browser?\nSpeaker: 'The browser will display the message on the screen immediately after you click the submit button. Make sure to read the message carefully.'", options: ["(A) The browser will hide the message", "(B) The browser will display the message on the screen", "(C) The message will not be shown"], answer: 1, explanation: "Explanation: The browser will show the message on the screen right after the submit button is clicked." },
+      { part: "Part4: Announcement", question: "Q38. What change is the speaker talking about?\nSpeaker: 'This function changes the text when you interact with the button. You will see different content depending on your selection, which makes the experience more personalized.'", options: ["(A) Button color", "(B) Text displayed when interacting with the button", "(C) Server settings"], answer: 1, explanation: "Explanation: The function changes displayed text when the button is used, showing different content based on selection." },
+      { part: "Part4: Announcement", question: "Q39. What is being explained in this announcement?\nSpeaker: 'We recommend that you click the button to proceed to the next section. After clicking, please review the new instructions that will appear on your screen before taking any further action.'", options: ["(A) Avoid the button", "(B) Click the button to proceed to the next section", "(C) Remove the button"], answer: 1, explanation: "Explanation: Users are advised to click the button and then read the new instructions that appear." },
+      { part: "Part4: Announcement", question: "Q40. What does the speaker imply?\nSpeaker: 'Your score will likely improve if you practice the daily exercises consistently. The app's algorithm tracks your progress and suggests topics that need more focus.'", options: ["(A) Scores will not improve", "(B) Scores may improve with consistent practice", "(C) Practice is unnecessary"], answer: 1, explanation: "Explanation: Consistent daily practice is likely to improve scores; the system tracks progress and suggests focus areas." },
+      { part: "Part4: Announcement", question: "Q41. What is stated about this notice?\nSpeaker: 'Random questions will be selected from our database to ensure variety in your practice sessions. This method helps prevent memorization and promotes genuine learning.'", options: ["(A) All questions are the same", "(B) Questions are selected randomly", "(C) No questions are selected"], answer: 1, explanation: "Explanation: Questions are randomly selected from the database to provide variety." },
+      { part: "Part4: Announcement", question: "Q42. What is said about the final score?\nSpeaker: 'Your final score is calculated based on the number of correct answers you provided. The system will also provide a detailed breakdown of your performance in each section.'", options: ["(A) Scores are not displayed", "(B) Final score is calculated from correct answers", "(C) Scores are inaccurate"], answer: 1, explanation: "Explanation: Final score is based on the number of correct answers; the system also gives a section breakdown." },
+      { part: "Part4: Announcement", question: "Q43. What is the purpose of this program?\nSpeaker: 'This application is designed to help learners improve their vocabulary, listening, and reading skills in English. We emphasize practical usage and real-world application of the language.'", options: ["(A) Teach linguistics", "(B) Help improve English skills", "(C) Teach sports"], answer: 1, explanation: "Explanation: The app is designed to support improvement in vocabulary, listening, and reading." },
+      { part: "Part4: Announcement", question: "Q44. What can users expect?\nSpeaker: 'You can assume that this tool will provide instant feedback on your answers. Additionally, the explanations for each question are available in both English and Japanese for better comprehension.'", options: ["(A) No feedback is provided", "(B) Instant feedback is provided", "(C) Explanations are unavailable"], answer: 1, explanation: "Explanation: The tool provides instant feedback; explanations are available in both English and Japanese." },
+      { part: "Part4: Announcement", question: "Q45. What does the speaker emphasize?\nSpeaker: 'Listening to the pronunciation of native speakers is crucial for improving your English. We offer audio examples and interactive listening exercises to develop your ear.'", options: ["(A) Native pronunciation is not important", "(B) Native pronunciation is important", "(C) Only reading matters"], answer: 1, explanation: "Explanation: The speaker emphasizes the importance of listening to native pronunciation for improvement." },
+      { part: "Part4: Announcement", question: "Q46. What is said about this session?\nSpeaker: 'Your training session will be timed, and a countdown timer will show how much time remains. When the timer reaches zero, the session will automatically end, and your final score will be displayed.'", options: ["(A) The session is unlimited", "(B) The session is timed", "(C) The timer will not be shown"], answer: 1, explanation: "Explanation: The session is timed and a countdown will show remaining time; the session ends automatically at zero." },
+      { part: "Part4: Announcement", question: "Q47. What is stated about passing criteria?\nSpeaker: 'To pass this section, you need to answer at least 70% of the questions correctly. The system will indicate whether you have passed or need to retake the test.'", options: ["(A) Passing is 50%", "(B) Passing requires 70% or more", "(C) There is no passing criteria"], answer: 1, explanation: "Explanation: The speaker states that 70% correct is required to pass the section." },
+      { part: "Part4: Announcement", question: "Q48. What is suggested about improvement?\nSpeaker: 'As you progress through the app, your performance data is collected and analyzed. This helps the system recommend specific topics where you need more practice to accelerate your learning.'", options: ["(A) Improvement is impossible", "(B) The system tracks progress and supports improvement", "(C) No recommendations are provided"], answer: 1, explanation: "Explanation: Performance data is tracked and analyzed to recommend topics for more practice." },
+      { part: "Part4: Announcement", question: "Q49. What is a feature of this program?\nSpeaker: 'The quiz questions are randomly generated to provide a unique experience each time you use the app. You can attempt the quiz multiple times, and your score will improve with each practice session.'", options: ["(A) Questions are always the same", "(B) Randomly generated questions provide variety", "(C) No questions are provided"], answer: 1, explanation: "Explanation: The quiz uses random generation to create a varied experience each time." },
+      { part: "Part4: Announcement", question: "Q50. What is said about what to do after finishing?\nSpeaker: 'Upon completion of the training session, please take a moment to review your final score and the explanations provided. This reflection will help reinforce your learning and identify areas for future improvement.'", options: ["(A) No review is needed", "(B) Review your score and explanations after the session", "(C) Scores will not be shown"], answer: 1, explanation: "Explanation: Users should review their final score and explanations to reinforce learning and identify areas to improve." }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+    let autoAdvanceTimeout = null;
+
+    function loadQuestion() {
+      // cancel any pending auto-advance when loading a question
+      if (autoAdvanceTimeout) {
+        clearTimeout(autoAdvanceTimeout);
+        autoAdvanceTimeout = null;
+      }
+      const q = quizData[currentQuestion];
+      document.getElementById("part-info").textContent = q.part + " - Question " + (currentQuestion + 1) + " / 50";
+      document.getElementById("question").textContent = q.question;
+      const optionsDiv = document.getElementById("options");
+      optionsDiv.innerHTML = "";
+      answered = false;
+      document.getElementById("result").textContent = "";
+      document.getElementById("explanation").style.display = "none";
+      
+      q.options.forEach((opt, index) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt;
+        btn.id = "option-" + index;
+        btn.onclick = () => selectOption(index, btn);
+        optionsDiv.appendChild(btn);
+      });
+      document.getElementById("score").textContent = "Current score: " + score + " / 50";
+    }
+
+    let selectedOption = null;
+
+    function selectOption(index, btn) {
+      if (answered) return;
+      selectedOption = index;
+      const optionsDiv = document.getElementById("options");
+      const allBtns = optionsDiv.querySelectorAll(".option-btn");
+      allBtns.forEach(b => b.style.backgroundColor = "#e9ecef");
+      btn.style.backgroundColor = "#b3d9ff";
+    }
+
+    function checkAnswerAndShow() {
+      if (selectedOption === null) {
+        alert("Please select an option");
+        return;
+      }
+      answered = true;
+      const q = quizData[currentQuestion];
+      const optionsDiv = document.getElementById("options");
+      const allBtns = optionsDiv.querySelectorAll(".option-btn");
+      
+      allBtns[q.answer].classList.add("correct");
+      if (selectedOption !== q.answer) {
+        allBtns[selectedOption].classList.add("incorrect");
+        document.getElementById("result").textContent = "❌ Incorrect";
+        document.getElementById("result").style.color = "#dc3545";
+      } else {
+        document.getElementById("result").textContent = "✓ Correct!";
+        document.getElementById("result").style.color = "#28a745";
+        score++;
+      }
+      
+      document.getElementById("explanation").textContent = q.explanation;
+      document.getElementById("explanation").style.display = "block";
+
+      // Automatically proceed to the next question after 5 seconds
+      if (autoAdvanceTimeout) {
+        clearTimeout(autoAdvanceTimeout);
+      }
+      autoAdvanceTimeout = setTimeout(() => {
+        nextQuestion();
+      }, 5000);
+    }
+
+    function nextQuestion() {
+      // cancel pending auto-advance to avoid double navigation
+      if (autoAdvanceTimeout) {
+        clearTimeout(autoAdvanceTimeout);
+        autoAdvanceTimeout = null;
+      }
+      currentQuestion++;
+      if (currentQuestion < quizData.length) {
+        loadQuestion();
+      } else {
+        clearInterval(countdown);
+        document.getElementById("part-info").textContent = "Quiz Completed";
+        document.getElementById("question").textContent = "🎉 Quiz Finished!";
+        document.getElementById("options").innerHTML = "";
+        document.getElementById("result").textContent = "";
+        document.getElementById("explanation").style.display = "none";
+        document.getElementById("score").textContent = "Final Score: " + score + " / 50 (" + Math.round((score / 50) * 100) + "%)";
+      }
+    }
+
+    // Text-to-speech function
+    // Text-to-speech function
+    function getVoicesAsync(timeout = 800) {
+      return new Promise((resolve) => {
+        if (!('speechSynthesis' in window)) return resolve([]);
+        let voices = speechSynthesis.getVoices();
+        if (voices.length) return resolve(voices);
+        const onVoicesChanged = () => {
+          voices = speechSynthesis.getVoices();
+          if (voices.length) {
+            speechSynthesis.removeEventListener('voiceschanged', onVoicesChanged);
+            resolve(voices);
+          }
+        };
+        speechSynthesis.addEventListener('voiceschanged', onVoicesChanged);
+        // fallback: resolve after timeout even if voices not loaded
+        setTimeout(() => {
+          speechSynthesis.removeEventListener('voiceschanged', onVoicesChanged);
+          resolve(speechSynthesis.getVoices());
+        }, timeout);
+      });
+    }
+
+    function updateAudioStatus(text, isError = false) {
+      const el = document.getElementById('audio-status');
+      if (!el) return;
+      el.textContent = text;
+      el.style.color = isError ? '#dc3545' : '#28a745';
+    }
+
+    async function speakQuestion() {
+      const q = quizData[currentQuestion];
+      const match = q.question.match(/'([^']+)'/);
+      const englishText = match ? match[1] : q.question;
+
+      if (!('speechSynthesis' in window)) {
+        updateAudioStatus('Audio not supported in this browser', true);
+        return;
+      }
+
+      updateAudioStatus('Preparing audio...');
+      const voices = await getVoicesAsync();
+      const enVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en')) || voices[0];
+
+      const utterance = new SpeechSynthesisUtterance(englishText);
+      utterance.lang = enVoice && enVoice.lang ? enVoice.lang : 'en-US';
+      if (enVoice) utterance.voice = enVoice;
+      utterance.rate = 0.95;
+
+      utterance.onstart = () => updateAudioStatus('Playing audio...');
+      utterance.onend = () => updateAudioStatus('');
+      utterance.onerror = () => updateAudioStatus('Audio playback error', true);
+
+      try {
+        speechSynthesis.cancel();
+        speechSynthesis.speak(utterance);
+      } catch (e) {
+        updateAudioStatus('Audio failed to play', true);
+      }
+    }
+
+    // Load the first question
+    loadQuestion();
+  </script>
+</body>
+</html>
+
+
